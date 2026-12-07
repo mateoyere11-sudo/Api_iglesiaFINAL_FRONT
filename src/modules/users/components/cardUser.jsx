@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors } from "../../../theme"; // NUEVO
 
 export default function CardUser({ id, name, email, phone, role, FunctionDelete, FunctionEdit }) {
     return (
@@ -25,54 +26,57 @@ export default function CardUser({ id, name, email, phone, role, FunctionDelete,
 
 const styles = StyleSheet.create({
     container: {
-        marginHorizontal: 12,
-        marginVertical: 6,
+        marginHorizontal: 20, // NUEVO: antes 12
+        marginVertical: 8,
     },
     cardP: {
-        backgroundColor: '#fff',
-        padding: 10,
-        borderRadius: 10,
-        height: 110,
+        backgroundColor: colors.white,
+        padding: 14,
+        borderRadius: 16,
+        minHeight: 120, // NUEVO: antes height fija de 110
         flexDirection: 'row',
         borderWidth: 1,
-        borderColor: '#2A2A2A',
-        shadowColor: '#121212',
+        borderColor: colors.accent,
+        shadowColor: colors.primary,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.06,
         shadowRadius: 6,
         elevation: 2,
     },
     nameuser: {
-        fontSize: 17,
+        fontSize: 18,
         fontWeight: '700',
+        color: colors.primary,
     },
     textuser: {
         marginTop: 2,
-        color: '#A0A0A0',
-        fontSize: 13,
+        color: colors.textSoft,
+        fontSize: 14,
     },
     deletebtn: {
-        backgroundColor: '#E50914',
-        height: 30,
-        padding: 10,
+        backgroundColor: colors.textSoft,
+        height: 34,
+        paddingHorizontal: 14,
         justifyContent: 'center',
-        borderRadius: 5,
+        borderRadius: 999,
         position: 'absolute',
-        right: 10,
-        bottom: 10,
+        right: 14,
+        bottom: 14,
     },
     editbtn: {
-        backgroundColor: '#FFB800',
-        height: 30,
-        padding: 10,
+        backgroundColor: colors.primary,
+        height: 34,
+        paddingHorizontal: 14,
         justifyContent: 'center',
-        borderRadius: 5,
+        borderRadius: 999,
         position: 'absolute',
-        right: 90,
-        bottom: 10,
+        right: 104, // NUEVO: antes 90, para que no se pegue con Eliminar
+        bottom: 14,
     },
     deletebtnText: {
-        color: '#FFFFFF',
+        color: colors.white,
+        fontSize: 13,
+        fontWeight: '600',
     },
     info: {
         margin: 10,

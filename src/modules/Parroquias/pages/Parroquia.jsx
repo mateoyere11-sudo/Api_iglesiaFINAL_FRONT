@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, Text, StyleSheet, View, Modal } from 'react-native';
+import { FlatList, Pressable, Text, StyleSheet, View, Modal, ScrollView } from 'react-native'; // NUEVO: ScrollView
 import axios from 'axios';
+import Toast from 'react-native-toast-message'; // NUEVO
 import CardMass from '../components/CardMass';
+import EncabezadoPantalla from '../../../components/EncabezadoPantalla'; // NUEVO
+import { colors } from '../../../theme'; // NUEVO
 import { InputUser } from '../../users/components/inputUser';
 import { useAuth } from '../../../contexts/AuthProvider';
 
@@ -60,7 +63,7 @@ export const ParroquiaList = () => {
     setImage("");
     setVisibleModal(false);
   };
-  
+
   // Body listo para procesos Ej: crear
 
   const getBody = () => ({
@@ -76,9 +79,17 @@ export const ParroquiaList = () => {
   const deleteMass = async (id) => {
     try {
       const response = await axios.delete(endpoint + '/' + id, config);
-      if (response.data.success) getMasses();
+      if (response.data.success) {
+        getMasses();
+        Toast.show({ type: 'success', text1: 'Misa eliminada' }); // NUEVO
+      }
     } catch (error) {
       console.error(error.response?.status, error.response?.data);
+      Toast.show({
+        type: 'error',
+        text1: 'No se pudo eliminar',
+        text2: error.response?.data?.message ?? 'Revisa tu conexión',
+      }); // NUEVO
     }
   };
 
@@ -88,9 +99,15 @@ export const ParroquiaList = () => {
       if (response.data.success) {
         closeModal();
         getMasses();
+        Toast.show({ type: 'success', text1: 'Misa creada' }); // NUEVO
       }
     } catch (error) {
       console.error(error.response?.status, error.response?.data);
+      Toast.show({
+        type: 'error',
+        text1: 'No se pudo crear la misa',
+        text2: error.response?.data?.message ?? 'Revisa tu conexión',
+      }); // NUEVO
     }
   };
 
@@ -100,24 +117,33 @@ export const ParroquiaList = () => {
       if (response.data.success) {
         closeModal();
         getMasses();
+        Toast.show({ type: 'success', text1: 'Misa actualizada' }); // NUEVO
       }
     } catch (error) {
       console.error(error.response?.status, error.response?.data);
+      Toast.show({
+        type: 'error',
+        text1: 'No se pudo actualizar',
+        text2: error.response?.data?.message ?? 'Revisa tu conexión',
+      }); // NUEVO
     }
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>{/* NUEVO: fondo */}
       <FlatList
         data={dataList}
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingVertical: 12 }}
+        ListHeaderComponent={
+          <EncabezadoPantalla titulo="Misas" subtitulo="Acompáñanos en la eucaristía" />
+        } // NUEVO: encabezado azul
+        contentContainerStyle={{ paddingBottom: 12 }}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <CardMass
             id={item.id}
             title={item.title}
-            image={item.image_url} 
+            image={item.image_url}
             mass_date={item.mass_date}
             location={item.location}
             priest={item.priest}
@@ -132,25 +158,30 @@ export const ParroquiaList = () => {
         <Text style={styles.btnText}>Agregar Misa</Text>
       </Pressable>
 
-      <Modal visible={visibleModal} animationType='slide'>
-        <Text style={styles.Modaltitle}>{editingId ? "Actualizar misa" : "Agregar misa"}</Text>
+      <Modal visible={visibleModal} animationType='slide' onRequestClose={closeModal}>{/* NUEVO: onRequestClose */}
+        <View style={{ flex: 1, backgroundColor: colors.background }}>{/* NUEVO */}
+          <Text style={styles.Modaltitle}>{editingId ? "Actualizar misa" : "Agregar misa"}</Text>
 
-        <InputUser name="titulo" onChange={setTitle} value={title} />
-        <InputUser name="descripcion" onChange={setDescription} value={description} />
-        <InputUser name="fecha (2026-12-13T08:00:00-05:00)" onChange={setMassDate} value={massDate} />
-        <InputUser name="lugar" onChange={setLocation} value={location} />
-        <InputUser name="sacerdote" onChange={setPriest} value={priest} />
-        <InputUser name="intencion" onChange={setIntention} value={intention} />
-        <InputUser name="Imagen" onChange={setImage} value={image} />
+          <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">{/* NUEVO */}
+            <InputUser name="titulo" onChange={setTitle} value={title} />
+            <InputUser name="descripcion" onChange={setDescription} value={description} />
+            <InputUser name="fecha (2026-12-13T08:00:00-05:00)" onChange={setMassDate} value={massDate} />
+            <InputUser name="lugar" onChange={setLocation} value={location} />
+            <InputUser name="sacerdote" onChange={setPriest} value={priest} />
+            <InputUser name="intencion" onChange={setIntention} value={intention} />
+            <InputUser name="Imagen" onChange={setImage} value={image} />
 
-        <View style={styles.containerbtn}>
-          <Pressable style={styles.btnOpenModal} onPress={editingId ? editMass : createMass}>
-            <Text style={styles.btnText}>{editingId ? "Actualizar" : "Guardar"}</Text>
-          </Pressable>
+            <View style={styles.containerbtn}>
+              <Pressable style={styles.btnOpenModal} onPress={editingId ? editMass : createMass}>
+                <Text style={styles.btnText}>{editingId ? "Actualizar" : "Guardar"}</Text>
+              </Pressable>
 
-          <Pressable style={styles.btnOpenModal} onPress={closeModal}>
-            <Text style={styles.btnText}>Cerrar</Text>
-          </Pressable>
+              <Pressable style={styles.btnOpenModal} onPress={closeModal}>
+                <Text style={styles.btnText}>Cancelar</Text>{/* NUEVO: antes decía "Cerrar" */}
+              </Pressable>
+            </View>
+          </ScrollView>
+          <Toast />{/* NUEVO: para ver los errores con el modal abierto */}
         </View>
       </Modal>
     </View>
@@ -158,26 +189,28 @@ export const ParroquiaList = () => {
 };
 
 const styles = StyleSheet.create({
-  btnOpenModal: { 
-    margin: 10, 
-    padding: 10, 
-    backgroundColor: '#E50914', 
-    borderRadius: 10, width: 130 
-},
-  btnText: { 
-    color: '#FFFFFF', 
-    fontWeight: 'bold', 
-    textAlign: 'center' 
-},
-  Modaltitle: { 
-    padding: 15, 
-    textAlign: 'center', 
-    backgroundColor: '#E50914', 
-    color: '#FFFFFF', 
-    fontSize: 20 
-},
-  containerbtn: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-around'
- },
+  btnOpenModal: {
+    margin: 10,
+    padding: 10,
+    backgroundColor: colors.accent, // NUEVO: antes rojo
+    borderRadius: 10,
+    width: 130,
+  },
+  btnText: {
+    color: colors.primary, // NUEVO: antes blanco
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  Modaltitle: {
+    padding: 15,
+    paddingTop: 48, // NUEVO: para no chocar con la barra del celular
+    textAlign: 'center',
+    backgroundColor: colors.primary, // NUEVO: antes rojo
+    color: colors.white,
+    fontSize: 20,
+  },
+  containerbtn: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
 });
