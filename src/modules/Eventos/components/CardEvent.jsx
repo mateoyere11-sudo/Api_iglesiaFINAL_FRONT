@@ -1,6 +1,13 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../../../theme";
 
+const formatDate = (dateValue) => {
+  if (!dateValue) return "Sin fecha";
+  const parsed = new Date(dateValue);
+  if (Number.isNaN(parsed.getTime())) return String(dateValue);
+  return parsed.toLocaleString("es-CO");
+};
+
 export default function CardEvent({
   id,
   title,
@@ -12,19 +19,31 @@ export default function CardEvent({
   FunctionDelete,
   FunctionEdit,
 }) {
+  const hasImage = Boolean(image?.trim());
+
   return (
     <View style={styles.container}>
       <View style={styles.cardP}>
-        {image && <Image source={{ uri: image }} style={styles.image} />}
+        {hasImage && (
+          <Image
+            source={{ uri: image }}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        )}
 
         <View style={styles.info}>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.text}>{description}</Text>
-          <Text style={styles.text}>Tipo: {type}</Text>
-          <Text style={styles.text}>
-            Fecha: {new Date(event_date).toLocaleString("es-CO")}
-          </Text>
-          <Text style={styles.text}>Ubicacion: {location}</Text>
+          {Boolean(description?.trim()) && (
+            <Text style={styles.text}>{description}</Text>
+          )}
+          {Boolean(type?.trim()) && (
+            <Text style={styles.text}>Tipo: {type}</Text>
+          )}
+          <Text style={styles.text}>Fecha: {formatDate(event_date)}</Text>
+          {Boolean(location?.trim()) && (
+            <Text style={styles.text}>Ubicación: {location}</Text>
+          )}
         </View>
 
         <View style={styles.buttons}>

@@ -3,13 +3,13 @@ import axios from "axios";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import Toast from "react-native-toast-message"; // NUEVO
 import { useAuth } from "../../../contexts/AuthProvider";
@@ -106,10 +106,6 @@ export default function LoginUser() {
           ) : (
             <Text style={styles.botonTexto}>Acceder</Text>
           )}
-        </Pressable>
-
-        <Pressable onPress={() => router.replace("/")} disabled={cargando}>
-          <Text style={styles.volver}>Volver al inicio</Text>
         </Pressable>
       </View>
     </View>

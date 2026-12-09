@@ -14,7 +14,7 @@ export default function Hero() {
         vienen.
       </Text>
       <Boton
-        texto="Encuentra tu parroquia"
+        texto="Encuentra tu Misa"
         onPress={() => router.push("/parroquias")}
       />
     </View>
